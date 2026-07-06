@@ -319,36 +319,6 @@ input:focus, select:focus, textarea:focus {
   grid-column: 1 / -1;
 }
 
-.save-btn {
-  margin-top: 16px;
-  padding: 16px 24px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-  color: white;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 16px;
-  font-weight: 700;
-  width: 100%;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 20px var(--primary-glow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.save-btn:hover {
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 15px 25px rgba(79, 70, 229, 0.5);
-}
-
-.section { display: none; animation: fadeIn 0.4s ease-out; }
-.section.show { display: block; }
-
-@keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
 /* =========================================================================
    DYNAMIC BUTTON AND ACTION BAR PANEL LAYOUTS
    ========================================================================= */
@@ -407,15 +377,22 @@ input:focus, select:focus, textarea:focus {
 .tool-btn-delete:hover { background: var(--danger); color: white; }
 .tool-btn-add { background: #ecfdf5; color: var(--success); border-color: rgba(5, 150, 105, 0.2); margin-top: 10px; }
 .tool-btn-add:hover { background: var(--success); color: white; }
+
+.tool-btn-setup { background: #fef3c7; color: #d97706; border-color: rgba(217, 119, 6, 0.2); margin-top: 10px; }
+.tool-btn-setup:hover { background: #d97706; color: white; }
 .tool-btn-savefile { background: #eff6ff; color: var(--primary); border-color: rgba(79, 70, 229, 0.2); margin-top: 10px; margin-left: 8px; }
 .tool-btn-savefile:hover { background: var(--primary); color: white; }
 
 .api-notice-info {
-  font-size: 12px;
-  color: var(--slate-600);
-  margin-top: 8px;
-  font-weight: 500;
+  font-size: 13px;
+  color: #4338ca;
+  margin-top: 12px;
+  font-weight: 600;
   display: block;
+  background: #eeebff;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--primary);
 }
 
 </style>
@@ -502,16 +479,19 @@ input:focus, select:focus, textarea:focus {
           <div id="schoolActionPanel" class="attendance-management-panel" style="display: none;">
             <label style="margin-bottom: 12px; display: block;">Configured Form Access Gateways</label>
             <div id="schoolButtonsContainer" class="attendance-btn-container"></div>
+            
+            <button class="tool-btn tool-btn-setup" id="linkFileBtn" onclick="linkLocalFile()">1. Select Code File Pointer</button>
             <button class="tool-btn tool-btn-add" onclick="addNewButtonForCurrentSchool()">+ Add New Portal Link</button>
-            <button class="tool-btn tool-btn-savefile" onclick="updateCurrentFileDirectly()">⚡ Save Changes Directly</button>
-            <span class="api-notice-info">Note: On your first save click, the browser will ask you to point to this file to authorize write operations.</span>
+            <button class="tool-btn tool-btn-savefile" id="directSaveBtn" onclick="updateCurrentFileDirectly()" style="display:none;">2. ⚡ Save Changes Directly</button>
+            
+            <div id="statusNotice" class="api-notice-info">To begin saving updates seamlessly directly inside your code, click "1. Select Code File Pointer" first.</div>
           </div>
         </div>
       </div>
 
-      <div id="taskSection" class="section"><h2>Daily Task Execution</h2><p>Data loggers ready.</p></div>
-      <div id="tomorrowSection" class="section"><h2>Tomorrow's Strategy</h2><p>Strategy pipelines stable.</p></div>
-      <div id="loginSection" class="section"><h2>Admin Authentication</h2><p>Authentication logs locked.</p></div>
+      <div id="taskSection" class="section"><h2>Daily Task Execution</h2><p>Data tracking engine online.</p></div>
+      <div id="tomorrowSection" class="section"><h2>Tomorrow's Strategy</h2><p>Strategy layouts safe.</p></div>
+      <div id="loginSection" class="section"><h2>Admin Authentication</h2><p>Admin security tokens locked.</p></div>
 
     </div>
   </main>
@@ -538,13 +518,13 @@ function returnToHome() {
 }
 
 /* =========================================================================
-   INJECTED COMPILING CODES PRE-BUILT COMPONENT
+   INJECTED HARDCODED DATA COMPILER HOOKS
    ========================================================================= */
 // START_DATABASE_INJECTION
 let schoolPortalsDatabase = {};
 // END_DATABASE_INJECTION
 
-// Global handler pointer reference tracking
+// Global absolute handle context tracking variable
 let fileHandlePointer = null;
 
 function handleSchoolSelectionChanged() {
@@ -558,6 +538,7 @@ function handleSchoolSelectionChanged() {
   
   panel.style.display = "block";
   renderSchoolButtons(selectedSchool);
+  refreshUIState();
 }
 
 function renderSchoolButtons(schoolName) {
@@ -569,7 +550,7 @@ function renderSchoolButtons(schoolName) {
   }
   
   if (schoolPortalsDatabase[schoolName].length === 0) {
-    container.innerHTML = `<p style="font-size:14px; color:var(--slate-600); font-weight:500;">No shortcuts added yet. Click "+ Add New Portal Link" below to begin.</p>`;
+    container.innerHTML = `<p style="font-size:14px; color:var(--slate-600); font-weight:500;">No shortcuts setup for this school yet. Click "+ Add New Portal Link".</p>`;
     return;
   }
   
@@ -625,30 +606,57 @@ function deleteSchoolButton(schoolName, index) {
   }
 }
 
-/* =========================================================================
-   DIRECT COMPUTER LOCAL FILE OVERWRITE ACCESS SYSTEM
-   ========================================================================= */
-async function updateCurrentFileDirectly() {
-  try {
-    // Check if we need to request authorization to lock handle to the source code file 
-    if (!fileHandlePointer) {
-      if (window.showOpenFilePicker) {
-        alert("Authorization required: In the next window popup, please select the exact file you are running right now to grant direct self-update capabilities.");
-        const [handle] = await window.showOpenFilePicker({
-          types: [{
-            description: 'HTML File Source',
-            accept: { 'text/html': ['.html', '.htm'] }
-          }],
-          multiple: false
-        });
-        fileHandlePointer = handle;
-      } else {
-        alert("Your current browser engine restricts direct local editing paths. Please run this in Google Chrome or Microsoft Edge to use the seamless direct file update system.");
-        return;
-      }
-    }
+function refreshUIState() {
+  const linkBtn = document.getElementById("linkFileBtn");
+  const saveBtn = document.getElementById("directSaveBtn");
+  const notice = document.getElementById("statusNotice");
+  
+  if (fileHandlePointer) {
+    linkBtn.innerText = "✓ File Handle Linked";
+    linkBtn.style.background = "#d1fae5";
+    linkBtn.style.color = "#065f46";
+    saveBtn.style.display = "inline-block";
+    notice.innerText = "File linked successfully! You can now make adjustments and hit '2. Save Changes Directly' smoothly.";
+  } else {
+    linkBtn.innerText = "1. Select Code File Pointer";
+    linkBtn.style.background = "#fef3c7";
+    linkBtn.style.color = "#d97706";
+    saveBtn.style.display = "none";
+    notice.innerText = "To begin saving updates seamlessly directly inside your code, click '1. Select Code File Pointer' first.";
+  }
+}
 
-    // Capture the runtime document contents layout
+/* =========================================================================
+   FIXED: IMMEDIATE DIRECT INTERACTIVE USER GESTURE FILE SELECTION MOUNT
+   ========================================================================= */
+async function linkLocalFile() {
+  if (!window.showOpenFilePicker) {
+    alert("Your current browser engine restricts direct local editing paths. Please run this inside Google Chrome or Microsoft Edge.");
+    return;
+  }
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      types: [{
+        description: 'Current HTML Source File',
+        accept: { 'text/html': ['.html', '.htm'] }
+      }],
+      multiple: false
+    });
+    fileHandlePointer = handle;
+    refreshUIState();
+    alert("Authorization Granted! The file handle pointer is active.");
+  } catch (err) {
+    alert("Selection cancelled or failed: " + err.message);
+  }
+}
+
+async function updateCurrentFileDirectly() {
+  if (!fileHandlePointer) {
+    alert("Please authorize the file connection using button 1 first.");
+    return;
+  }
+  
+  try {
     let documentCodeTemplate = document.documentElement.outerHTML;
     const compiledDataBlock = `let schoolPortalsDatabase = ${JSON.stringify(schoolPortalsDatabase, null, 2)};`;
     
@@ -657,15 +665,14 @@ async function updateCurrentFileDirectly() {
     
     const completelyFinalizedSource = "<!DOCTYPE html>\n" + documentCodeTemplate.replace(targetsRegexPattern, injectionStructuredString);
     
-    // Create an atomic system write pipeline node
     const fileWriteStream = await fileHandlePointer.createWritable();
     await fileWriteStream.write(completelyFinalizedSource);
     await fileWriteStream.close();
     
-    alert("Changes saved directly into your HTML code! Refresh or reopen the page to verify.");
+    alert("Changes saved directly into your HTML code! Refresh the page to see your updates stored permanently.");
   } catch (error) {
     console.error(error);
-    alert("Update interrupted: " + error.message + ". Check folder permissions or try re-running the save link.");
+    alert("Save failed: " + error.message + ". If permissions expired, click button 1 to link the file again.");
   }
 }
 
