@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBS Workspace Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  /* Core Colors */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-glow: rgba(79, 70, 229, 0.4);
+  --success: #059669;
+  --success-glow: rgba(5, 150, 105, 0.25);
+  --warning: #ea580c;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  
+  /* Slate Scale */
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-400: #94a3b8;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  
+  /* Enhanced Glassmorphism Variables */
+  --glass-bg: rgba(255, 255, 255, 0.25);
+  --glass-card: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-input: rgba(255, 255, 255, 0.7);
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+  
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top left, #c7d2fe 0%, #e2e8f0 50%, #cbd5e1 100%);
+  background-attachment: fixed;
+  color: var(--slate-900);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--slate-400); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--slate-600); }
+
+body::before, body::after {
+  content: '';
+  position: fixed;
+  width: 40vw;
+  height: 40vw;
+  border-radius: 50%;
+  z-index: -1;
+  filter: blur(120px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+body::before { background: #818cf8; top: -10%; left: -10%; }
+body::after { background: #38bdf8; bottom: -10%; right: -10%; }
+
+/* =========================================================================
+   HEADER & NAVIGATION
+   ========================================================================= */
+.app-header {
+  text-align: center;
+  margin-bottom: 40px;
+  z-index: 10;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px var(--primary-glow);
+}
+
+.app-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--slate-900);
+  letter-spacing: -1px;
+}
+
+.back-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--glass-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  color: var(--slate-800);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: 0 auto 30px auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--primary);
+  transform: translateX(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+/* =========================================================================
+   DASHBOARD HOME VIEW (The 4 Tabs)
+   ========================================================================= */
+#homeDashboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px;
+  max-width: 900px;
+  width: 100%;
+  z-index: 10;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.dash-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 40px 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: skewX(-20deg);
+  transition: 0.5s;
+  z-index: 0;
+}
+
+.dash-card:hover {
+  transform: translateY(-10px);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(255, 255, 255, 1);
+}
+
+.dash-card:hover::before { left: 150%; }
+
+.dash-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 20px auto;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.card-blue .dash-icon { background: rgba(239, 246, 255, 0.8); color: #3b82f6; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2); }
+.card-green .dash-icon { background: rgba(236, 253, 245, 0.8); color: #10b981; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2); }
+.card-orange .dash-icon { background: rgba(255, 247, 237, 0.8); color: #f97316; box-shadow: 0 10px 20px rgba(249, 115, 22, 0.2); }
+.card-purple .dash-icon { background: rgba(245, 243, 255, 0.8); color: #8b5cf6; box-shadow: 0 10px 20px rgba(139, 92, 246, 0.2); }
+
+.dash-card:hover .dash-icon { transform: scale(1.15) translateY(-5px); }
+
+.dash-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.dash-desc {
+  font-size: 14px;
+  color: var(--slate-700);
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================================
+   MAIN CONTENT WRAPPER
+   ========================================================================= */
+.main-content {
+  width: 100%;
+  max-width: 1200px;
+  z-index: 10;
+  display: none;
+  animation: slideUp 0.4s ease-out;
+}
+
+.view-card {
+  background: var(--glass-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: var(--radius-xl);
+  padding: 48px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--glass-border);
+  width: 100%;
+}
+
+h2 {
+  font-size: 28px;
+  color: var(--slate-900);
+  margin-bottom: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid rgba(255,255,255,0.5);
+  padding-bottom: 16px;
+}
+
+.form-section-card {
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--slate-800);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--slate-900);
+  background: var(--glass-input);
+  transition: all 0.3s ease;
+  outline: none;
+  font-family: inherit;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 4px var(--primary-glow);
+  transform: translateY(-2px);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.save-btn {
+  margin-top: 16px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 700;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 20px var(--primary-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.save-btn:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 15px 25px rgba(79, 70, 229, 0.5);
+}
+
+.section { display: none; animation: fadeIn 0.4s ease-out; }
+.section.show { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================================================
+   DYNAMIC BUTTON AND ACTION BAR PANEL LAYOUTS
+   ========================================================================= */
+.attendance-management-panel {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.1);
+}
+
+.attendance-btn-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.custom-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  transition: all 0.2s ease;
+}
+
+.custom-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.action-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tool-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.tool-btn-edit { background: var(--slate-200); color: var(--slate-800); }
+.tool-btn-edit:hover { background: var(--slate-400); color: white; }
+.tool-btn-delete { background: #fef2f2; color: var(--danger); border-color: rgba(220, 38, 38, 0.2); }
+.tool-btn-delete:hover { background: var(--danger); color: white; }
+.tool-btn-add { background: #ecfdf5; color: var(--success); border-color: rgba(5, 150, 105, 0.2); margin-top: 10px; }
+.tool-btn-add:hover { background: var(--success); color: white; }
+.tool-btn-savefile { background: #eff6ff; color: var(--primary); border-color: rgba(79, 70, 229, 0.2); margin-top: 10px; margin-left: 8px; }
+.tool-btn-savefile:hover { background: var(--primary); color: white; }
+
+.api-notice-info {
+  font-size: 12px;
+  color: var(--slate-600);
+  margin-top: 8px;
+  font-weight: 500;
+  display: block;
+}
+
+</style>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <div class="logo-container">
+      <div class="logo-icon">
+        <svg width="20" height="20" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <h1 class="app-title">TBS Workspace</h1>
+    </div>
+    <p style="color: var(--slate-700); font-weight: 500;">Select an operational module to begin</p>
+  </header>
+
+  <button class="back-btn" id="backButton" onclick="returnToHome()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+    Back to Dashboard
+  </button>
+
+  <div id="homeDashboard">
+    <div class="dash-card card-blue" onclick="openSection('attendanceSection')">
+      <div class="dash-icon">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </div>
+      <div class="dash-title">Attendance</div>
+      <div class="dash-desc">Log target campus and school attendance records.</div>
+    </div>
+
+    <div class="dash-card card-green" onclick="openSection('taskSection')">
+      <div class="dash-icon">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      </div>
+      <div class="dash-title">Daily Task</div>
+      <div class="dash-desc">Submit session logs, media, and travel logistics.</div>
+    </div>
+
+    <div class="dash-card card-orange" onclick="openSection('tomorrowSection')">
+      <div class="dash-icon">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="dash-title">Tomorrow Task</div>
+      <div class="dash-desc">Draft and submit strategies for future operations.</div>
+    </div>
+
+    <div class="dash-card card-purple" onclick="openSection('loginSection')">
+      <div class="dash-icon">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <div class="dash-title">Admin Portal</div>
+      <div class="dash-desc">Access secure sheets, drive folders, and tracking assets.</div>
+    </div>
+  </div>
+
+  <main class="main-content" id="mainContentArea">
+    <div class="view-card">
+
+      <div id="attendanceSection" class="section">
+        <h2>Attendance Tracking</h2>
+        <div class="form-section-card">
+          <div class="grid">
+            <div class="form-group full">
+              <label>Select Target Campus / School</label>
+              <select id="attendanceSchoolSelect" onchange="handleSchoolSelectionChanged()">
+                <option value="">Select School</option>
+                <option>NMMC 1</option><option>NMMC 2</option><option>NMMC 3</option><option>NMMC 4</option>
+                <option>NMMC 6</option><option>NMMC 9</option><option>NMMC 10</option><option>NMMC 12</option>
+                <option>NMMC 15</option><option>NMMC 16</option><option>NMMC 17</option><option>NMMC 18</option>
+                <option>NMMC 20</option><option>NMMC 22</option><option>NMMC 24</option><option>NMMC 27</option>
+                <option>NMMC 28</option><option>NMMC 29</option><option>NMMC 30</option><option>NMMC 31</option>
+                <option>NMMC 33</option><option>NMMC 34</option><option>NMMC 35</option><option>NMMC 36</option>
+                <option>NMMC 38</option><option>NMMC 39</option><option>NMMC 40</option><option>NMMC 41</option>
+                <option>NMMC 42</option><option>NMMC 44</option><option>NMMC 45</option><option>NMMC 46</option>
+                <option>NMMC 47</option><option>NMMC 48</option><option>NMMC 49</option><option>NMMC 52</option>
+                <option>NMMC 53</option><option>NMMC 71</option><option>NMMC 72</option><option>NMMC 74</option>
+                <option>NMMC 76</option><option>NMMC 77</option><option>NMMC 78</option><option>NMMC 79</option>
+                <option>NMMC 81</option><option>NMMC 91</option><option>AL Hasant Urdu School</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="schoolActionPanel" class="attendance-management-panel" style="display: none;">
+            <label style="margin-bottom: 12px; display: block;">Configured Form Access Gateways</label>
+            <div id="schoolButtonsContainer" class="attendance-btn-container"></div>
+            <button class="tool-btn tool-btn-add" onclick="addNewButtonForCurrentSchool()">+ Add New Portal Link</button>
+            <button class="tool-btn tool-btn-savefile" onclick="updateCurrentFileDirectly()">⚡ Save Changes Directly</button>
+            <span class="api-notice-info">Note: On your first save click, the browser will ask you to point to this file to authorize write operations.</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="taskSection" class="section"><h2>Daily Task Execution</h2><p>Data loggers ready.</p></div>
+      <div id="tomorrowSection" class="section"><h2>Tomorrow's Strategy</h2><p>Strategy pipelines stable.</p></div>
+      <div id="loginSection" class="section"><h2>Admin Authentication</h2><p>Authentication logs locked.</p></div>
+
+    </div>
+  </main>
+
+<script>
+/* =========================================================================
+   CORE APPLICATION FLOW NAVIGATION & UTILS
+   ========================================================================= */
+function openSection(targetId) {
+  document.getElementById('homeDashboard').style.display = 'none';
+  document.querySelector('.app-header p').style.display = 'none';
+  document.getElementById('backButton').style.display = 'flex';
+  document.getElementById('mainContentArea').style.display = 'block';
+  document.querySelectorAll('.section').forEach(sec => sec.classList.remove('show'));
+  document.getElementById(targetId).classList.add('show');
+}
+
+function returnToHome() {
+  document.getElementById('mainContentArea').style.display = 'none';
+  document.getElementById('backButton').style.display = 'none';
+  document.getElementById('homeDashboard').style.display = 'grid';
+  document.querySelector('.app-header p').style.display = 'block';
+  document.querySelectorAll('.section').forEach(sec => sec.classList.remove('show'));
+}
+
+/* =========================================================================
+   INJECTED COMPILING CODES PRE-BUILT COMPONENT
+   ========================================================================= */
+// START_DATABASE_INJECTION
+let schoolPortalsDatabase = {};
+// END_DATABASE_INJECTION
+
+// Global handler pointer reference tracking
+let fileHandlePointer = null;
+
+function handleSchoolSelectionChanged() {
+  const selectedSchool = document.getElementById("attendanceSchoolSelect").value;
+  const panel = document.getElementById("schoolActionPanel");
+  
+  if (!selectedSchool) {
+    panel.style.display = "none";
+    return;
+  }
+  
+  panel.style.display = "block";
+  renderSchoolButtons(selectedSchool);
+}
+
+function renderSchoolButtons(schoolName) {
+  const container = document.getElementById("schoolButtonsContainer");
+  container.innerHTML = "";
+  
+  if (!schoolPortalsDatabase[schoolName]) {
+    schoolPortalsDatabase[schoolName] = [];
+  }
+  
+  if (schoolPortalsDatabase[schoolName].length === 0) {
+    container.innerHTML = `<p style="font-size:14px; color:var(--slate-600); font-weight:500;">No shortcuts added yet. Click "+ Add New Portal Link" below to begin.</p>`;
+    return;
+  }
+  
+  schoolPortalsDatabase[schoolName].forEach((buttonConfig, index) => {
+    const buttonRow = document.createElement("div");
+    buttonRow.style = "display: flex; flex-direction: column; background: rgba(255,255,255,0.5); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--glass-border); gap: 10px; width: 100%; max-width: 340px;";
+    
+    buttonRow.innerHTML = `
+      <a href="${buttonConfig.url}" target="_blank" class="custom-link-btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        ${buttonConfig.name}
+      </a>
+      <div class="action-tools">
+        <button class="tool-btn tool-btn-edit" onclick="editSchoolButton('${schoolName}', ${index})">Rename</button>
+        <button class="tool-btn tool-btn-delete" onclick="deleteSchoolButton('${schoolName}', ${index})">Remove</button>
+      </div>
+    `;
+    container.appendChild(buttonRow);
+  });
+}
+
+function addNewButtonForCurrentSchool() {
+  const selectedSchool = document.getElementById("attendanceSchoolSelect").value;
+  if (!selectedSchool) return;
+  
+  const labelName = prompt("Enter text label descriptor for the button:", "Assessment Link");
+  if (!labelName) return;
+  
+  const externalUrl = prompt("Enter web address link (URL):", "https://");
+  if (!externalUrl) return;
+  
+  schoolPortalsDatabase[selectedSchool].push({ name: labelName, url: externalUrl });
+  renderSchoolButtons(selectedSchool);
+}
+
+function editSchoolButton(schoolName, index) {
+  const targetBtn = schoolPortalsDatabase[schoolName][index];
+  
+  const updatedName = prompt("Update Button Label text:", targetBtn.name);
+  if (!updatedName) return;
+  
+  const updatedUrl = prompt("Update URL Destination path:", targetBtn.url);
+  if (!updatedUrl) return;
+  
+  schoolPortalsDatabase[schoolName][index] = { name: updatedName, url: updatedUrl };
+  renderSchoolButtons(schoolName);
+}
+
+function deleteSchoolButton(schoolName, index) {
+  if (confirm("Are you sure you want to remove this button link?")) {
+    schoolPortalsDatabase[schoolName].splice(index, 1);
+    renderSchoolButtons(schoolName);
+  }
+}
+
+/* =========================================================================
+   DIRECT COMPUTER LOCAL FILE OVERWRITE ACCESS SYSTEM
+   ========================================================================= */
+async function updateCurrentFileDirectly() {
+  try {
+    // Check if we need to request authorization to lock handle to the source code file 
+    if (!fileHandlePointer) {
+      if (window.showOpenFilePicker) {
+        alert("Authorization required: In the next window popup, please select the exact file you are running right now to grant direct self-update capabilities.");
+        const [handle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'HTML File Source',
+            accept: { 'text/html': ['.html', '.htm'] }
+          }],
+          multiple: false
+        });
+        fileHandlePointer = handle;
+      } else {
+        alert("Your current browser engine restricts direct local editing paths. Please run this in Google Chrome or Microsoft Edge to use the seamless direct file update system.");
+        return;
+      }
+    }
+
+    // Capture the runtime document contents layout
+    let documentCodeTemplate = document.documentElement.outerHTML;
+    const compiledDataBlock = `let schoolPortalsDatabase = ${JSON.stringify(schoolPortalsDatabase, null, 2)};`;
+    
+    const targetsRegexPattern = /\/\/ START_DATABASE_INJECTION[\s\S]*?\/\/ END_DATABASE_INJECTION/;
+    const injectionStructuredString = `// START_DATABASE_INJECTION\n${compiledDataBlock}\n// END_DATABASE_INJECTION`;
+    
+    const completelyFinalizedSource = "<!DOCTYPE html>\n" + documentCodeTemplate.replace(targetsRegexPattern, injectionStructuredString);
+    
+    // Create an atomic system write pipeline node
+    const fileWriteStream = await fileHandlePointer.createWritable();
+    await fileWriteStream.write(completelyFinalizedSource);
+    await fileWriteStream.close();
+    
+    alert("Changes saved directly into your HTML code! Refresh or reopen the page to verify.");
+  } catch (error) {
+    console.error(error);
+    alert("Update interrupted: " + error.message + ". Check folder permissions or try re-running the save link.");
+  }
+}
+
+function showActivityName(){} function calculateAmount(){} function togglePhotoSection(){} function addMoreSession(){} function saveDailyTask(){} function saveTomorrowTask(){} function attemptAdminLogin(){} function adminLogout(){}
+</script>
+
+</body>
+</html>
